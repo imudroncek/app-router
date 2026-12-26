@@ -1,0 +1,16 @@
+{
+  "apps": [
+    {
+      "name": "Astroprisma Companion",
+      "description": "Solo space exploration companion.",
+      "path": "/apc/",
+      "icon": "assets/icon.svg"
+    },
+    {
+      "name": "Cyberpunk RED",
+      "description": "Character creation companion.",
+      "path": "/cpr/",
+      "icon": "assets/icon.svg"
+    }
+  ]
+}
