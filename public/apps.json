@@ -4,13 +4,25 @@
       "name": "Astroprisma Companion",
       "description": "Solo space exploration companion.",
       "path": "/apc/",
-      "icon": "assets/icon.svg"
+      "icon": "icon.svg"
     },
     {
-      "name": "Cyberpunk RED",
+      "name": "Cyberpunk RED Character Creator",
       "description": "Character creation companion.",
       "path": "/cpr/",
-      "icon": "assets/icon.svg"
+      "icon": "icon.svg"
+    },
+    {
+      "name": "Eclipse",
+      "description": "Rider of the Black Sun companion.",
+      "path": "/eclipse/",
+      "icon": "icon.svg"
+    },
+    {
+      "name": "Forbidden Tools",
+      "description": "Forbidden Lands GM companion.",
+      "path": "/ft/",
+      "icon": "icon.svg"
     }
   ]
 }
