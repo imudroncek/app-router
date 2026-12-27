@@ -86,7 +86,9 @@ export function readInstallOptions(appUrl: URL, manifestUrl: URL, data: unknown)
  * The HTML is parsed in a detached template and never inserted into the page.
  * Missing metadata does not prevent navigation.
  */
-export async function loadAppMetadata(appPath: string, signal: AbortSignal): Promise<AppMetadata> {
+export async function loadAppMetadata(
+    appPath: string, signal: AbortSignal, includeInstall = true,
+): Promise<AppMetadata> {
     const metadata: AppMetadata = {};
     try {
         const appUrl = new URL(appPath, window.location.origin);
@@ -116,6 +118,12 @@ export async function loadAppMetadata(appPath: string, signal: AbortSignal): Pro
         const version = template.content.querySelector('meta[name="app-version" i]')?.getAttribute('content');
         metadata.version = readAppVersion(version);
 
+        // When a browser cannot offer installation, a manifest is needed
+        // only if the page did not already provide a usable theme color.
+        if (!includeInstall && metadata.color) {
+            return metadata;
+        }
+
         const manifestHref = template.content.querySelector('link[rel~="manifest" i]')?.getAttribute('href');
         const manifestUrl = manifestHref && resolveManifestUrl(appUrl, manifestHref);
         if (!manifestUrl || signal.aborted) {
@@ -131,7 +139,9 @@ export async function loadAppMetadata(appPath: string, signal: AbortSignal): Pro
         if (!metadata.color && typeof manifest === 'object' && manifest !== null && 'background_color' in manifest) {
             metadata.color = readHexColor(manifest.background_color);
         }
-        metadata.install = readInstallOptions(appUrl, manifestUrl, manifest);
+        if (includeInstall) {
+            metadata.install = readInstallOptions(appUrl, manifestUrl, manifest);
+        }
     } catch {
         // Unavailable pages, aborted requests and malformed manifests are
         // normal fallback cases. Links, icons and existing metadata remain usable.
