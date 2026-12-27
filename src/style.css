@@ -1,6 +1,6 @@
 :root {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color-scheme: light dark;
+    color-scheme: light;
     --page: #f3f4f6;
     --card: #ffffff;
     --card-hover: #f9fafb;
@@ -14,8 +14,24 @@
     --preview-border: #b98f54;
 }
 
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #15171b;
+    --card: #1e2126;
+    --card-hover: #282b31;
+    --border: #30333a;
+    --border-hover: #626774;
+    --text: #e5e7eb;
+    --muted: #a0a5af;
+    --icon-bg: #292c32;
+    --switch: #454850;
+    --preview: #e0a257;
+    --preview-border: #76572f;
+}
+
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
         --page: #15171b;
         --card: #1e2126;
         --card-hover: #282b31;
@@ -38,14 +54,16 @@ body { margin: 0; background: var(--page); color: var(--text); }
 }
 .launcher.preview { border-top-color: var(--preview); }
 .container { width: min(100%, 1000px); margin: 0 auto; padding: 32px 24px 48px; }
+.launcher-layout { display: grid; gap: 28px; }
+.applications, .settings { min-width: 0; }
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
 h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -.04em; }
 .preview-control {
     display: flex; position: relative; align-items: center; gap: 10px;
-    color: var(--muted); font-size: .875rem; cursor: pointer; min-height: 44px;
+    color: var(--muted); font-size: .875rem; cursor: pointer; min-height: 44px; justify-content: space-between;
 }
 .preview-control input { position: absolute; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
-.switch-track { width: 38px; height: 22px; background: var(--switch); border-radius: 20px; pointer-events: none; position: relative; }
+.switch-track { flex: 0 0 38px; width: 38px; height: 22px; background: var(--switch); border-radius: 20px; pointer-events: none; position: relative; }
 .switch-track::after {
     content: ""; display: block; position: absolute; width: 16px; height: 16px;
     border-radius: 50%; background: white; top: 3px; left: 3px;
@@ -55,24 +73,50 @@ h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -.04em; }
 .preview-control input:checked + .switch-track::after { transform: translateX(16px); }
 .preview-control input:focus-visible + .switch-track { outline: 2px solid var(--text); outline-offset: 3px; }
 .preview .preview-control { color: var(--preview); }
+.preview-indicator { color: var(--preview); font-size: .8rem; font-weight: 650; }
+.settings > h2 { font-size: 1.5rem; font-weight: 650; letter-spacing: -.04em; margin: 0 0 28px; }
+.settings-panel { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 12px 16px 16px; }
+.theme-control { border: 0; border-top: 1px solid var(--border); padding: 12px 0 0; margin: 4px 0 0; min-width: 0; }
+.theme-control legend { padding: 0; font-size: .875rem; color: var(--muted); }
+.theme-options { display: flex; padding: 3px; border-radius: 8px; background: var(--icon-bg); gap: 3px; }
+.theme-options label { position: relative; flex: 1; text-align: center; cursor: pointer; min-width: 0; }
+.theme-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.theme-options span { display: block; padding: 8px 2px; font-size: .8rem; border-radius: 5px; }
+.theme-options input:checked + span { background: var(--card); color: var(--text); box-shadow: 0 1px 3px #0002; }
+.theme-options input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 1px; }
+@media (orientation: landscape) and (min-width: 480px) {
+    .launcher-layout { grid-template-columns: minmax(0, 1fr) clamp(155px, 26%, 240px); align-items: start; gap: 20px; }
+}
+
 
 .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
 .app-card {
-    display: flex; flex-direction: column; align-items: center; text-align: center;
+    position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
     min-width: 0; min-height: 194px; padding: 23px 15px 20px;
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     color: var(--text); text-decoration: none; transition: background .15s, border-color .15s, color .15s;
 }
-.app-card:hover {
+.app-card:hover, .app-card:focus-within {
     background: var(--app-hover-background, var(--card-hover));
     border-color: var(--border-hover);
     color: var(--app-hover-text, var(--text));
 }
-.app-card:hover p { color: var(--app-hover-text, var(--muted)); }
-.app-card:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.app-card:hover p, .app-card:focus-within p { color: var(--app-hover-text, var(--muted)); }
+.app-link:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .preview .app-card { border-color: var(--preview-border); }
-.preview .app-card:hover { border-color: var(--preview); }
+.preview .app-card:hover, .preview .app-card:focus-within { border-color: var(--preview); }
 .app-icon { width: 72px; height: 72px; display: grid; place-items: center; margin-bottom: 15px; }
+.app-link { color: inherit; text-decoration: none; display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; }
+.app-link::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.app-link:focus-visible { outline: none; }
+.app-link:focus-visible::after { outline: 2px solid var(--text); outline-offset: 3px; }
+.install-button { position: relative; z-index: 1; padding: 0; border: 0; border-radius: 15px; background: none; color: inherit; cursor: pointer; }
+.install-button:disabled { cursor: wait; opacity: .7; }
+.install-button:hover { outline: 2px solid currentColor; outline-offset: 3px; }
+.install-badge { position: absolute; bottom: -5px; right: -5px; display: grid; place-items: center; width: 24px; height: 24px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 50%; font-size: 1.1rem; font-weight: 700; line-height: 1; pointer-events: none; }
+.app-version { margin-top: auto; padding-top: 9px; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.app-card:hover .app-version, .app-card:focus-within .app-version { color: var(--app-hover-text, var(--muted)); }
+.app-card .install-message { font-size: .72rem; }
 .app-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .app-icon img, .icon-fallback { border-radius: 15px; }
 .icon-fallback {
@@ -87,10 +131,10 @@ h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -.04em; }
 .status button { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 18px; cursor: pointer; }
 @media (max-width: 520px) {
     .container { padding: 20px 16px 32px; }
-    .toolbar { margin-bottom: 18px; }
+    .toolbar, .settings > h2 { margin-bottom: 18px; }
     .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .app-card { min-height: 176px; padding: 18px 10px; }
-    h1 { font-size: 1.25rem; }
+    h1, .settings > h2 { font-size: 1.25rem; }
 }
 @media (max-width: 260px) {
     .app-grid { grid-template-columns: 1fr; }
@@ -98,4 +142,12 @@ h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -.04em; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::after { transition: none !important; }
+}
+
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 760px) {
+    .container { padding: 20px 16px 32px; }
+    .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .app-card { padding: 18px 8px; }
+    .settings-panel { padding: 8px 10px 12px; }
+    .theme-options { flex-direction: column; }
 }

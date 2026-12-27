@@ -51,9 +51,10 @@ shows initials if an icon cannot be loaded.
 | Live | /apc/ | /apc/assets/icon.svg |
 | Preview | /preview/apc/ | /preview/apc/assets/icon.svg |
 
-The global switch remembers its mode in localStorage. The browser's system
-preference determines light or dark appearance. The preview switch changes
-URLs, not the catalogue or application state.
+The Settings section remembers preview mode and appearance in localStorage.
+Choose System (default), Light, or Dark. In landscape, applications and
+settings appear side by side; in portrait, settings appear below the cards.
+The preview switch changes URLs, not the catalogue or application state.
 
 ## Card hover colors
 
@@ -67,6 +68,30 @@ its normal theme hover color. Text contrast is selected automatically.
 Preview mode requests the preview HTML and its own manifest. Application
 scripts are never executed, so colors changed dynamically by app scripts
 are not read. The grid remains usable while requests finish.
+
+## PWA installation and version metadata
+
+In a browser supporting the Web Install API (navigator.install), clicking
+a card's app icon opens the native installation prompt. Clicking the rest
+of the card navigates to the app. In unsupported browsers or when the
+manifest cannot be validated, the whole card remains a normal link.
+
+The launcher discovers the manifest link in the selected build's HTML. Its
+start_url and effective ID must belong to that build's directory. An
+explicit ID is resolved relative to the origin, not the manifest directory,
+so id "./" is not suitable for multiple apps sharing an origin. Omit id to
+use the resolved start_url, or supply a unique build-specific absolute path.
+Changing an existing installed app's ID can create a separate PWA identity.
+
+To display the selected build's version, have the companion app generate a
+meta tag in its deployed HTML at build time, using its package.json version:
+
+```html
+<meta name="app-version" content="1.2.3">
+```
+
+Versions are never guessed from GitHub or stored in the catalogue. If the
+tag is missing or not a valid version, no version is shown.
 
 ## Deployment
 
@@ -82,7 +107,9 @@ accessible from the browser (CORS). Do not embed GitHub access tokens.
 - src/App.tsx — catalogue loading, preview state, retry and grid.
 - src/components/AppCard.tsx — card and missing-icon fallback.
 - src/catalog.ts — JSON validation and URL resolution.
-- src/appTheme.ts — automatic color detection from HTML and manifests.
+- src/appTheme.ts — color, version and PWA metadata from HTML and manifests.
+- src/install.ts — feature detection and direct installation.
+- src/theme.ts — appearance preference validation.
 - src/colors.ts — validated hex colors and readable text contrast.
 - src/style.css — responsive layout and theme variables.
 - tests/catalog.test.ts — catalogue and URL tests.
