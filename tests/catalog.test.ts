@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCatalog, resolveApplicationUrls, loadCatalog } from '../src/catalog.ts';
+import { getContrastColor, readHexColor } from '../src/colors.ts';
+import { resolveManifestUrl } from '../src/appTheme.ts';
 
 const app = {
     name: 'Astroprisma Companion',
@@ -42,4 +44,33 @@ test('rejects unsafe paths and duplicate records', () => {
 test('loads and validates JSON over fetch', async () => {
     const source = 'data:application/json,' + encodeURIComponent(JSON.stringify({ apps: [app] }));
     assert.deepEqual(await loadCatalog(source, new AbortController().signal), [app]);
+});
+
+test('catalogue ignores legacy backgroundColor fields', () => {
+    assert.deepEqual(parseCatalog({ apps: [{ ...app, backgroundColor: '#123' }] }), [app]);
+});
+
+test('theme metadata accepts only solid hex colors', () => {
+    for (const color of ['#abc', '#FDBB5B', '#130c1b']) {
+        assert.equal(readHexColor(color), color);
+    }
+    for (const color of [null, 123, '', 'red', '#1234', '#ggg', 'url(https://example.org)']) {
+        assert.equal(readHexColor(color), undefined);
+    }
+});
+
+test('manifest paths stay within the selected build', () => {
+    const preview = new URL('https://example.org/preview/apc/');
+    assert.equal(resolveManifestUrl(preview, 'manifest.webmanifest')?.href,
+        'https://example.org/preview/apc/manifest.webmanifest');
+    assert.equal(resolveManifestUrl(preview, '/apc/manifest.webmanifest'), undefined);
+    assert.equal(resolveManifestUrl(preview, 'https://other.example/manifest.webmanifest'), undefined);
+    assert.equal(resolveManifestUrl(preview, '../manifest.webmanifest'), undefined);
+});
+
+test('chooses foreground colors with readable contrast', () => {
+    assert.equal(getContrastColor('#fff'), '#000000');
+    assert.equal(getContrastColor('#130c1b'), '#ffffff');
+    assert.equal(getContrastColor('#FDBB5B'), '#000000');
+    assert.equal(getContrastColor('#777'), '#000000');
 });
