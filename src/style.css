@@ -105,19 +105,23 @@ h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -.04em; }
 .app-link:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .preview .app-card { border-color: var(--preview-border); }
 .preview .app-card:hover, .preview .app-card:focus-within { border-color: var(--preview); }
-.app-icon { width: 72px; height: 72px; display: grid; place-items: center; margin-bottom: 15px; }
+.app-icon { position: relative; flex: 0 0 72px; width: 72px; height: 72px; display: grid; place-items: center; margin-bottom: 15px; }
 .app-link { color: inherit; text-decoration: none; display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; }
 .app-link::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
 .app-link:focus-visible { outline: none; }
 .app-link:focus-visible::after { outline: 2px solid var(--text); outline-offset: 3px; }
-.install-button { position: relative; z-index: 1; padding: 0; border: 0; border-radius: 15px; background: none; color: inherit; cursor: pointer; }
+.install-button { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: 15px; background: none; color: inherit; cursor: pointer; }
 .install-button:disabled { cursor: wait; opacity: .7; }
 .install-button:hover { outline: 2px solid currentColor; outline-offset: 3px; }
 .install-badge { position: absolute; bottom: -5px; right: -5px; display: grid; place-items: center; width: 24px; height: 24px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 50%; font-size: 1.1rem; font-weight: 700; line-height: 1; pointer-events: none; }
-.app-version { margin-top: auto; padding-top: 9px; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.app-version { display: block; width: 100%; margin-top: auto; padding-top: 9px; min-height: calc(1.2em + 9px); font-size: .72rem; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-card:hover .app-version, .app-card:focus-within .app-version { color: var(--app-hover-text, var(--muted)); }
-.app-card .install-message { font-size: .72rem; }
-.app-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.app-card:hover .install-message, .app-card:focus-within .install-message { color: var(--text); }
+.app-card .install-message { position: absolute; z-index: 2; bottom: 8px; left: 8px; right: 8px; padding: 6px; border-radius: 6px; background: var(--card); color: var(--text); font-size: .72rem; pointer-events: none; }
+.app-icon img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.icon-image { visibility: hidden; opacity: 0; }
+.icon-image.visible { visibility: visible; opacity: 1; transition: opacity .15s ease; }
+.icon-fallback.hidden { visibility: hidden; }
 .app-icon img, .icon-fallback { border-radius: 15px; }
 .icon-fallback {
     display: grid; place-items: center; width: 100%; height: 100%;

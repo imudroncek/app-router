@@ -58,7 +58,7 @@ The preview switch changes URLs, not the catalogue or application state.
 
 ## Card hover colors
 
-Each card independently fetches the selected build's HTML in the background
+Each card fetches the selected build's HTML in the background when it approaches the viewport
 and reads its static meta name="theme-color" value. If no valid solid hex color
 (#RGB or #RRGGBB) is present, it reads background_color from the linked PWA
 manifest in the same application directory. No color belongs in the catalogue.
@@ -67,7 +67,14 @@ its normal theme hover color. Text contrast is selected automatically.
 
 Preview mode requests the preview HTML and its own manifest. Application
 scripts are never executed, so colors changed dynamically by app scripts
-are not read. The grid remains usable while requests finish.
+are not read. The grid remains usable while requests finish. Cards reserve space for their
+icons and version labels before loading. Live and preview use separate in-memory
+metadata and icon caches, so switching back shows the previously loaded build
+immediately while refreshing its metadata. Offscreen cards do not request new
+builds until they approach the viewport; the linked applications are never
+executed by the launcher. Browsers without IntersectionObserver load eagerly.
+When direct installation is unsupported and the HTML provides a color, no
+manifest request is needed.
 
 ## PWA installation and version metadata
 
